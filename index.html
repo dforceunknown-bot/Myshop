@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فروشگاه اینترنتی ساده</title>
+  <style>
+    body { font-family: tahoma, sans-serif; margin: 0; background: #f9f9f9; direction: rtl; }
+    header { background: #2563eb; color: #fff; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .banner { background: #f59e0b; color: #fff; text-align: center; padding: 20px; font-weight: bold; }
+    .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; padding: 20px; }
+    .product { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+    .product button { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+    .newsletter { background: #dc2626; color: #fff; text-align: center; padding: 20px; margin: 20px; border-radius: 12px; }
+    .newsletter input { padding: 8px; border-radius: 8px; border: none; width: 200px; }
+    .newsletter button { margin-top: 10px; background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+    footer { background: #1f2937; color: #fff; text-align: center; padding: 15px; margin-top: 20px; }
+    .cart-details { background: #fff; margin: 20px; padding: 15px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .cart-details h2 { margin-top: 0; }
+    .cart-item { border-bottom: 1px solid #eee; padding: 5px 0; display: flex; justify-content: space-between; align-items: center; }
+    .remove-btn { background: #dc2626; color: #fff; border: none; padding: 3px 8px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+    .checkout-btn { margin-top: 15px; background: #16a34a; color: #fff; border: none; padding: 10px 15px; border-radius: 10px; cursor: pointer; font-size: 14px; }
+    .checkout-page { display: none; background: #fff; margin: 20px; padding: 20px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .checkout-page input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #ccc; }
+    .checkout-page button { background: #2563eb; color: #fff; border: none; padding: 10px 15px; border-radius: 10px; cursor: pointer; }
+    .success { color: green; font-weight: bold; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛒 فروشگاه اینترنتی</h1>
+    <div id="cart">سبد خرید: 0 کالا</div>
+  </header>
+
+  <div class="banner">🎉 تخفیف ویژه کفش تا 50%</div>
+
+  <div class="products">
+    <div class="product">
+      <div style="font-size:40px">👟</div>
+      <h3>کفش ورزشی</h3>
+      <p>قیمت: 500,000 تومان</p>
+      <button onclick="addToCart('کفش ورزشی', 500000)">افزودن به سبد</button>
+    </div>
+    <div class="product">
+      <div style="font-size:40px">👜</div>
+      <h3>کیف چرمی</h3>
+      <p>قیمت: 750,000 تومان</p>
+      <button onclick="addToCart('کیف چرمی', 750000)">افزودن به سبد</button>
+    </div>
+    <div class="product">
+      <div style="font-size:40px">⌚</div>
+      <h3>ساعت هوشمند</h3>
+      <p>قیمت: 1,200,000 تومان</p>
+      <button onclick="addToCart('ساعت هوشمند', 1200000)">افزودن به سبد</button>
+    </div>
+  </div>
+
+  <div class="cart-details" id="cart-section">
+    <h2>🛍️ جزئیات سبد خرید</h2>
+    <div id="cart-items">سبد خرید خالی است.</div>
+    <p><strong>مجموع:</strong> <span id="total">0</span> تومان</p>
+    <button class="checkout-btn" onclick="goToCheckout()">پرداخت</button>
+  </div>
+
+  <div class="checkout-page" id="checkout-page">
+    <h2>🧾 تکمیل خرید</h2>
+    <p>لطفاً اطلاعات خود را وارد کنید:</p>
+    <input type="text" id="name" placeholder="نام و نام خانوادگی">
+    <input type="text" id="address" placeholder="آدرس">
+    <input type="text" id="phone" placeholder="شماره تماس">
+    <button onclick="finishOrder()">ثبت سفارش</button>
+    <p id="success-msg" class="success"></p>
+  </div>
+
+  <div class="newsletter">
+    <h3>عضویت در خبرنامه 📩</h3>
+    <input type="email" id="email" placeholder="ایمیل خود را وارد کنید">
+    <br>
+    <button onclick="subscribe()">عضویت</button>
+    <p id="msg"></p>
+  </div>
+
+  <footer>© 2025 فروشگاه اینترنتی | تمامی حقوق محفوظ است</footer>
+
+  <script>
+    let cartCount = 0;
+    let total = 0;
+    let cartItems = [];
+
+    window.onload = () => {
+      const savedCart = JSON.parse(localStorage.getItem("cartItems")) || [];
+      cartItems = savedCart;
+      cartCount = cartItems.length;
+      total = cartItems.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById('cart').innerText = `سبد خرید: ${cartCount} کالا`;
+      renderCart();
+    };
+
+    function addToCart(item, price) {
+      cartCount++;
+      total += price;
+      cartItems.push({ name: item, price: price });
+      updateCart();
+    }
+
+    function removeFromCart(index) {
+      total -= cartItems[index].price;
+      cartItems.splice(index, 1);
+      cartCount--;
+      updateCart();
+    }
+
+    function updateCart() {
+      document.getElementById('cart').innerText = `سبد خرید: ${cartCount} کالا`;
+      localStorage.setItem("cartItems", JSON.stringify(cartItems));
+      renderCart();
+    }
+
+    function renderCart() {
+      const cartDiv = document.getElementById('cart-items');
+      if(cartItems.length === 0) {
+        cartDiv.innerHTML = "سبد خرید خالی است.";
+      } else {
+        cartDiv.innerHTML = cartItems.map((ci, index) => `
+          <div class='cart-item'>
+            <span>${ci.name} - ${ci.price.toLocaleString()} تومان</span>
+            <button class='remove-btn' onclick='removeFromCart(${index})'>حذف</button>
+          </div>`).join("");
+      }
+      document.getElementById('total').innerText = total.toLocaleString();
+    }
+
+    function goToCheckout() {
+      if(cartItems.length === 0) {
+        alert("❌ سبد خرید شما خالی است!");
+        return;
+      }
+      document.getElementById("cart-section").style.display = "none";
+      document.getElementById("checkout-page").style.display = "block";
+    }
+
+    function finishOrder() {
+      const name = document.getElementById("name").value;
+      const address = document.getElementById("address").value;
+      const phone = document.getElementById("phone").value;
+      const successMsg = document.getElementById("success-msg");
+
+      if(name && address && phone) {
+        successMsg.innerText = "✅ سفارش شما با موفقیت ثبت شد!";
+        localStorage.removeItem("cartItems");
+        cartItems = [];
+        cartCount = 0;
+        total = 0;
+      } else {
+        successMsg.innerText = "❌ لطفاً همه فیلدها را پر کنید.";
+      }
+    }
+
+    function subscribe() {
+      const email = document.getElementById("email").value;
+      const msg = document.getElementById("msg");
+      if(email && email.includes("@")) {
+        msg.innerText = "✅ با موفقیت در خبرنامه عضو شدید!";
+        msg.style.color = "lightgreen";
+        document.getElementById("email").value = "";
+      } else {
+        msg.innerText = "❌ لطفاً ایمیل معتبر وارد کنید.";
+        msg.style.color = "yellow";
+      }
+    }
+  </script>
+</body>
+</html>
